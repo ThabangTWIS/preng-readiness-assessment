@@ -73,11 +73,11 @@ const NEXT_STEP: Record<Result['state'], { body: string; cta: string }> = {
   },
   S2: {
     body: 'You cannot submit an application yet, and that is exactly why compiling your evidence now matters: supervisor memories fade and people change roles. Engineering Companion helps you compile this properly while it is still fresh.',
-    cta: 'Get help from Engineering Companion: (coming soon)',
+    cta: '',
   },
   S3: {
     body: "You meet ECSA's duration and Level E requirements. The gap is documentation, and closing it is exactly what Engineering Companion helps with, ready for the next ECSA application window.",
-    cta: 'Start with Engineering Companion: (coming soon)',
+    cta: '',
   },
   S4: {
     body: 'Your fundamentals look ready. If your Engineering Report and referee reports hold up under review, you are close. Would you help others get here too?',
@@ -144,6 +144,12 @@ export default function ResultPage() {
   const { result } = stored;
   const copy = STATE_COPY[result.state];
   const nextStep = NEXT_STEP[result.state];
+  // S0 needs ECSA's individual assessment first, so it isn't sent onward.
+  const companionBase = process.env.NEXT_PUBLIC_COMPANION_URL;
+  const companionHref =
+    companionBase && result.state !== 'S0'
+      ? `${companionBase.replace(/\/$/, '')}/start?session=${encodeURIComponent(params.sessionId)}`
+      : null;
   const topBlocker = result.blockers[0] ?? result.failedGates[0];
 
   async function handleUnlock() {
@@ -186,7 +192,15 @@ export default function ResultPage() {
       <div className="rounded-lg border border-navy/20 bg-navy-tint p-4">
         <h2 className="font-heading text-sm font-bold text-navy">Your next step</h2>
         <p className="mt-2 text-sm text-navy/80">{nextStep.body}</p>
-        <p className="mt-3 text-xs text-navy/40">{nextStep.cta}</p>
+        {nextStep.cta && <p className="mt-3 text-xs text-navy/40">{nextStep.cta}</p>}
+        {companionHref && (
+          <a
+            href={companionHref}
+            className="mt-4 block rounded-lg bg-navy px-4 py-3 text-center text-sm font-medium text-white"
+          >
+            Continue in Engineering Companion
+          </a>
+        )}
       </div>
 
       {!unlocked ? (
